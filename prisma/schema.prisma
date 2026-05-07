@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?  @db.Text
+  access_token       String?  @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?  @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  
+  // Custom for Roles
+  roleId        String?
+  role          Role?     @relation(fields: [roleId], references: [id])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  description String?
+  permissions Permission[]
+  users       User[]
+}
+
+enum Permission {
+  MANAGE_USERS
+  MANAGE_ROLES
+  VIEW_DASHBOARD
+  MANAGE_CONTENT
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String
+  image       String?  
+  percentage  Int      @default(0)
+  isVisible   Boolean  @default(true)
+  works       Work[]   @relation("WorkToSkill")
+  blogs       Blog[]   @relation("BlogToSkill")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  icon        String   // Lucide icon name
+  isVisible   Boolean  @default(true)
+  works       Work[]
+  blogs       Blog[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Client {
+  id           String        @id @default(cuid())
+  name         String
+  company      String?
+  email        String?       @unique
+  phone        String?
+  website      String?
+  image        String?
+  works        Work[]
+  testimonials Testimonial[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Work {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @db.Text
+  images      String[]
+  serviceId   String?
+  service     Service? @relation(fields: [serviceId], references: [id])
+  url         String?
+  githubRepo  String?
+  clientId    String?
+  client      Client?  @relation(fields: [clientId], references: [id])
+  skills      Skill[]  @relation("WorkToSkill")
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Testimonial {
+  id         String   @id @default(cuid())
+  message    String   @db.Text
+  userName   String
+  profession String?
+  company    String?
+  image      String?
+  clientId   String?
+  client     Client?  @relation(fields: [clientId], references: [id])
+  isVisible  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Blog {
+  id               String   @id @default(cuid())
+  title            String
+  description      String   @db.Text
+  shortDescription String   @db.Text
+  images           String[]
+  serviceId        String?
+  service          Service? @relation(fields: [serviceId], references: [id])
+  skills           Skill[]  @relation("BlogToSkill")
+  isVisible        Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

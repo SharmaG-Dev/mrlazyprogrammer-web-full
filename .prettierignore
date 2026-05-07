@@ -1,0 +1,8 @@
+.next
+node_modules
+dist
+public
+prisma/generated
+package-lock.json
+.antigravity
+.gemini
