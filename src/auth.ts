@@ -10,6 +10,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
   callbacks: {
     ...authConfig.callbacks,
+    async signIn({ user, account, profile }) {
+      const allowedEmail = "abhisheksharma84457@gmail.com";
+      
+      console.log("SignIn Attempt:", {
+        email: user.email,
+        provider: account?.provider,
+      });
+
+      if (!user.email || user.email.toLowerCase() !== allowedEmail.toLowerCase()) {
+        console.warn(`Unauthorized login attempt from: ${user.email}`);
+        return false; // This will show AccessDenied error
+      }
+      return true;
+    },
     async session({ session, token }) {
       if (token.sub && session.user) {
         session.user.id = token.sub;

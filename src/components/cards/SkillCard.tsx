@@ -27,7 +27,6 @@ export default function SkillCard({
       </div>
       <div className="text-center">
         <p className="text-sm font-bold truncate w-full">{name}</p>
-        {percentage !== undefined && <p className="text-[10px] text-primary mt-1">{percentage}%</p>}
       </div>
     </div>
   );

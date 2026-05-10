@@ -34,7 +34,6 @@ export default function Skills() {
                   key={skill.id}
                   name={skill.name}
                   image={skill.image || "/assets/placeholder.png"}
-                  percentage={skill.percentage}
                 />
               ))}
               {skills?.length === 0 && (
